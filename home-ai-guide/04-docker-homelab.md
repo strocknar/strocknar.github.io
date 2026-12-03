@@ -85,6 +85,14 @@ In the wizard:
 
 After setup, the web UI moves to port 80: `http://<adguard-lxc-ip>`
 
+### DNS Servers 
+
+In the AdGuard web UI: **Settings -> DNS settings**
+
+- **Upstream DNS Server**: Under the `quad9` entry, add a secondary upstream (e.g. `https://security.cloudflare-dns.com/dns-query`) on a new line. Select `Parallel Requests` so AdGuard always uses whichever responds fastest.
+- **Fallback DNS servers**: Make sure `1.1.1.1` and `8.8.8.8` are listed.
+- **Private reverse DNS servers**: Add your router's IP address (e.g. `192.168.50.1`)
+
 ### Enable Default Blocklists
 
 In the AdGuard web UI: **Filters → DNS Blocklists → Add blocklist**
@@ -97,18 +105,17 @@ This is how `*.yourdomain.com` resolves to NPM on your LAN instead of the public
 
 In the AdGuard web UI: **Filters → DNS Rewrites → Add DNS rewrite**
 
-Add one entry per service. All entries point to `<npm-lxc-ip>` — the static IP you will assign to the Docker LXC in section 4.2:
-
-| Domain | Answer |
-|---|---|
-| `ha.yourdomain.com` | `<npm-lxc-ip>` |
-| `ollama.yourdomain.com` | `<npm-lxc-ip>` |
-| `portainer.yourdomain.com` | `<npm-lxc-ip>` |
-| `grafana.yourdomain.com` | `<npm-lxc-ip>` |
+Add a wildcard entry to point to `<npm-lxc-ip>` (the static IP you will assign to the Docker LXC in section 4.2) for web/port redirection with valid browser-trusted HTTPS (e.g. `*.home.yourdomain.com`)
 
 > All subdomains point to NPM's IP. NPM routes to the correct backend based on the hostname in the request.
 
-Add more entries here as you add services. Or, you can use a wildcard like `*.home.yourdomain.com` to catch everything.
+Add one entry per service pointing to the proper IP address for direct access (e.g. SSH). Add more entries here as you add services. 
+
+Examples:
+ - `proxmox.direct.yourdomain.com` -> 192.168.50.X
+ - `ollama.direct.yourdomain.com` -> 192.168.50.Y
+
+> Alternatively, you can add them directly to /opt/AdGuardHome/AdGuardHome.yaml under dns.rewrites
 
 ### Configure ASUS ZenWiFi XD6
 
