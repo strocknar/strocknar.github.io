@@ -87,6 +87,34 @@ Start the VM, open the console, follow the Ubuntu Server installer:
 - Create a non-root user (e.g., `aiuser`)
 - Note the VM's IP address after install
 
+Use `aiuser` consistently for the commands below. From the VM console, sign in as `aiuser`, add your client's **public** SSH key, and grant this account passwordless sudo:
+
+```bash
+install -d -m 0700 ~/.ssh
+nano ~/.ssh/authorized_keys
+chmod 0600 ~/.ssh/authorized_keys
+```
+
+Paste the complete public-key line from your client into `authorized_keys` and save. Then create a sudoers drop-in:
+
+```bash
+sudo visudo -f /etc/sudoers.d/90-aiuser
+```
+
+Enter this one line, save, then validate the rule and enable SSH:
+
+```text
+aiuser ALL=(ALL:ALL) NOPASSWD:ALL
+```
+
+```bash
+sudo chmod 0440 /etc/sudoers.d/90-aiuser
+sudo visudo -cf /etc/sudoers.d/90-aiuser
+sudo systemctl enable --now ssh
+```
+
+From another machine, verify `ssh aiuser@<ollama-vm-ip>` works and `sudo -n id -u` returns `0`. `NOPASSWD:ALL` is full root-equivalent access; keep the private key secure and only allow SSH from trusted networks.
+
 ---
 
 ## 9.2 Install ROCm

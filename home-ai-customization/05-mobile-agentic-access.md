@@ -65,6 +65,8 @@ In Proxmox web UI: **Create CT**
 
 Start the LXC.
 
+Before creating the service account, use the CT 204 console to complete the [Debian LXC SSH administrator procedure](../home-ai-guide/04-docker-homelab.md#401-add-an-ssh-administrator-to-a-debian-lxc). This creates the separate `homelab-admin` login with a public key and `NOPASSWD` sudo for maintenance. Keep `opencode` as the agent identity; do not grant it unrestricted sudo.
+
 > **Debian 13 / systemd 257:** If you see `WARN: Systemd 257 detected. You may need to enable nesting`, run this on the Proxmox host and restart the container:
 > ```bash
 > pct set 204 --features nesting=1

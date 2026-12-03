@@ -124,6 +124,8 @@ After creating — **before starting** — add the RTX 3090 as a PCI passthrough
 
 Start the VM and install Ubuntu 24.04 Server (minimal install, OpenSSH enabled, hostname `ollama`, user `aiuser`).
 
+Before proceeding, configure the `aiuser` SSH public key and passwordless sudo using the [Ollama VM account setup](09-ollama-open-webui.md#91-create-the-ollama-vm). This is a fresh VM rebuild, so the old VM's account and SSH keys do not carry over.
+
 ---
 
 ## 11.4 Install NVIDIA Drivers

@@ -35,6 +35,8 @@ In Proxmox web UI: **Create CT**
 
 Start the LXC.
 
+Before configuring Samba, complete the [Debian LXC SSH administrator procedure](04-docker-homelab.md#401-add-an-ssh-administrator-to-a-debian-lxc) in the Samba LXC console. This is separate from `mediauser`, which remains a no-login account used only for the SMB share.
+
 > **Debian 13 / systemd 257:** If you see `WARN: Systemd 257 detected. You may need to enable nesting`, run this on the Proxmox host and restart the container:
 > ```bash
 > pct set 203 --features nesting=1

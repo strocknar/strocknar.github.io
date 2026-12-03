@@ -26,12 +26,13 @@ Hermes moves on to the next ready story
 
 Use Claude interactively through the Claude application for planning. Do not assume Claude Free provides a continuously callable API; the Claude application and Anthropic API are separate products.
 
-## 1. Prepare the Hermes VM
+## 1. Prepare the Hermes host
 
-Log in as the `opencode` user and verify the installed tools:
+The host created by this guide is the OpenCode LXC (CT 204), not a separate VM. SSH in with the `homelab-admin` account configured in [Mobile Agentic Access](05-mobile-agentic-access.md), then switch to `opencode` for agent work. The `opencode` account is not an administrator and should not receive `NOPASSWD:ALL`.
 
 ```bash
-ssh opencode@<hermes-vm-ip>
+ssh homelab-admin@<opencode-lxc-ip>
+sudo -iu opencode
 
 hermes --version
 opencode --version

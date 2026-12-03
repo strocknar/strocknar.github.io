@@ -57,6 +57,47 @@ https://192.168.1.10:8006
 
 Accept the self-signed certificate warning. Login as `root` with the password you set.
 
+### Create a separate SSH admin account
+
+Use the Proxmox web UI's **Node → Shell** for this one-time setup. Keep the root account for recovery, but use a named account for routine SSH access. This is a local Linux account; it does not automatically grant Proxmox web-UI permissions.
+
+Install SSH and sudo if needed, then create the account:
+
+```bash
+apt update
+apt install -y openssh-server sudo
+adduser homelab-admin
+```
+
+Add the **public** key from your client (the line from your `.pub` file; never copy the private key) to the account:
+
+```bash
+install -d -m 0700 -o homelab-admin -g homelab-admin /home/homelab-admin/.ssh
+nano /home/homelab-admin/.ssh/authorized_keys
+chown homelab-admin:homelab-admin /home/homelab-admin/.ssh/authorized_keys
+chmod 0600 /home/homelab-admin/.ssh/authorized_keys
+```
+
+In the editor, paste the complete single-line public key and save. Grant passwordless sudo using a validated sudoers drop-in:
+
+```bash
+visudo -f /etc/sudoers.d/90-homelab-admin
+```
+
+Enter this one line, save, then validate the file:
+
+```text
+homelab-admin ALL=(ALL:ALL) NOPASSWD:ALL
+```
+
+```bash
+chmod 0440 /etc/sudoers.d/90-homelab-admin
+visudo -cf /etc/sudoers.d/90-homelab-admin
+systemctl enable --now ssh
+```
+
+From another machine, verify `ssh homelab-admin@<proxmox-ip>` works and then run `sudo -n id -u` (expected output: `0`). `NOPASSWD:ALL` is full root-equivalent access; protect the SSH private key accordingly. If this account also needs Proxmox web-UI access, create a matching `homelab-admin@pam` principal and grant only the needed Proxmox role separately.
+
 ---
 
 ## 2.4 Remove Enterprise Repository (No Subscription)
@@ -231,7 +272,8 @@ This is optional — skip if your router handles VLAN segmentation.
 | Item | Value |
 |---|---|
 | Proxmox web UI | `https://<your-ip>:8006` |
-| Default login | `root` + password you set |
+| Web UI login | `root` + password you set |
+| SSH login | `homelab-admin` + its configured public key |
 | Shell access | Web UI → Node → Shell |
 
 ---

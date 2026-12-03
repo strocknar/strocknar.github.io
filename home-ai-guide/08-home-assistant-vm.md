@@ -94,7 +94,7 @@ Select **Use USB Vendor/Device ID** and choose your dongle from the list. This e
 
 ## 8.5 Install Essential Add-ons
 
-In HA web UI: **Settings → Apps → Install App**
+In HA web UI: **Settings → Apps → Install App**. Install **Terminal & SSH** (the official add-on); do not install both SSH add-ons for the same purpose.
 
 Install and start these add-ons:
 
@@ -102,8 +102,18 @@ Install and start these add-ons:
 |---|---|
 | **Mosquitto Broker** | MQTT broker for device communication |
 | **File Editor** | Edit HA config files from the web UI |
-| **Terminal & SSH** | Shell access to HA OS |
-| **Advanced SSH & Web Terminal** | Extended SSH if needed |
+| **Terminal & SSH** | Web terminal and optional network SSH access |
+
+### Enable network SSH to HAOS
+
+The add-on's terminal is not a normal Linux account on the HAOS host. Configure SSH in the add-on itself using the [official Terminal & SSH instructions](https://github.com/home-assistant/apps/tree/master/ssh):
+
+1. Open **Terminal & SSH → Configuration**.
+2. Add your client's **public** key to `authorized_keys` (quote the full key line if the YAML editor requires it). Leave `password` empty to use key authentication.
+3. Open the add-on's **Network** settings and assign a TCP port for `22/tcp` (for example, `22` if it is available on the LAN).
+4. Save, start or restart the add-on, then test from a trusted LAN/Tailscale device with `ssh -p <configured-port> root@<haos-ip>`.
+
+This gives a shell inside the add-on container with access to Home Assistant tools and `/config`; it does not create a general-purpose HAOS user or grant ordinary host root access. There is no HAOS `sudoers` setup, so `sudo NOPASSWD` does not apply. Do not expose this SSH port to the public internet.
 
 ---
 

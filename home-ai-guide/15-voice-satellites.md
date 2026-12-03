@@ -256,9 +256,9 @@ Wall outlet          ──── USB-C charger ──── Pi USB-C
 
 3. Before writing, click the **gear icon** to preconfigure:
    - Hostname: `satellite-bedroom-1` (or your preferred name)
-   - Enable SSH: yes, use password authentication
+   - Enable SSH: yes; choose **public-key authentication** and paste the complete public key from your client (the `.pub` file)
    - Configure WiFi: your SSID and password
-   - Set username/password: `pi` / your chosen password
+   - Set username: `pi`; choose a strong account password for local console/recovery use
 
 4. Write to the microSD card, insert into the Pi, power on
 
@@ -268,7 +268,29 @@ Wall outlet          ──── USB-C charger ──── Pi USB-C
 ssh pi@satellite-bedroom-1.local
 ```
 
-### 15.4.2 Install ReSpeaker HAT Driver
+### 15.4.2 Configure passwordless sudo
+
+After connecting as `pi`, create a sudoers drop-in with `visudo`:
+
+```bash
+sudo visudo -f /etc/sudoers.d/90-pi-nopasswd
+```
+
+Enter this one line, save, then validate the rule:
+
+```text
+pi ALL=(ALL:ALL) NOPASSWD:ALL
+```
+
+```bash
+sudo chmod 0440 /etc/sudoers.d/90-pi-nopasswd
+sudo visudo -cf /etc/sudoers.d/90-pi-nopasswd
+sudo -n id -u
+```
+
+The last command should print `0`. `NOPASSWD:ALL` gives `pi` full root-equivalent access; keep the SSH private key secure and limit SSH to trusted networks.
+
+### 15.4.3 Install ReSpeaker HAT Driver
 
 ```bash
 sudo apt update && sudo apt upgrade -y

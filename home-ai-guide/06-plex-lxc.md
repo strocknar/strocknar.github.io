@@ -30,6 +30,8 @@ Same process as the Docker LXC but:
 > pct set 201 --features nesting=1
 > ```
 
+Before installing Plex, complete the [Debian LXC SSH administrator procedure](04-docker-homelab.md#401-add-an-ssh-administrator-to-a-debian-lxc) in the Plex LXC console.
+
 ---
 
 ## 6.2 Pass 780M iGPU to Plex LXC

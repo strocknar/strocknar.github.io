@@ -17,22 +17,17 @@ Integrate the Hermes Agent web dashboard for unified AI agent management alongsi
 
 ## Install on opencode server
 
-Install Hermes on the same VM or container running OpenCode for optimal performance and minimal latency.
+Install Hermes on the same host running OpenCode for optimal performance and minimal latency. In this guide, that host is the OpenCode LXC (CT 204); it is not a separate VM.
 
-First, SSH into the server and give opencode a legit shell:
-
-```
-sudo usermod -s /bin/bash opencode
-```
-
-Then either become opencode, or SSH as the opencode user
+SSH to the host as `homelab-admin` (configured in [Mobile Agentic Access](05-mobile-agentic-access.md)), then prepare the `opencode` service account:
 
 ```bash
-# Allow opencode to use linger (required for hermes gateway)
+ssh homelab-admin@<opencode-lxc-ip>
+sudo usermod -s /bin/bash opencode
 sudo loginctl enable-linger opencode
 
-# Becone opencode
-sudo su - opencode
+# Work as opencode for Hermes installation and configuration
+sudo -iu opencode
 
 # Install Hermes
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash

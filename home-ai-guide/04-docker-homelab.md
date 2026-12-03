@@ -31,6 +31,49 @@ In the Proxmox left panel: **node → local → CT Templates → Templates butto
 
 ---
 
+## 4.0.1 Add an SSH administrator to a Debian LXC
+
+Run this once in the new Debian LXC's **Console** as `root`, after creating and starting the container and before installing its service. Use it for the AdGuard and Docker LXCs in this chapter; [Plex](06-plex-lxc.md) and [Samba](07-samba.md) use the same procedure. The `homelab-admin` account is for host maintenance; do not reuse service identities as administrators.
+
+Install SSH and sudo, and create the local account (set a strong account password when prompted):
+
+```bash
+apt update
+apt install -y openssh-server sudo
+adduser homelab-admin
+```
+
+Add the **public** key from your client (the complete line from its `.pub` file; never copy the private key):
+
+```bash
+install -d -m 0700 -o homelab-admin -g homelab-admin /home/homelab-admin/.ssh
+nano /home/homelab-admin/.ssh/authorized_keys
+chown homelab-admin:homelab-admin /home/homelab-admin/.ssh/authorized_keys
+chmod 0600 /home/homelab-admin/.ssh/authorized_keys
+```
+
+Paste the public key in the editor and save. Add passwordless sudo through `visudo` so syntax is checked before it is installed:
+
+```bash
+visudo -f /etc/sudoers.d/90-homelab-admin
+```
+
+Enter this one line, save, then validate and enable SSH:
+
+```text
+homelab-admin ALL=(ALL:ALL) NOPASSWD:ALL
+```
+
+```bash
+chmod 0440 /etc/sudoers.d/90-homelab-admin
+visudo -cf /etc/sudoers.d/90-homelab-admin
+systemctl enable --now ssh
+```
+
+From another machine, verify `ssh homelab-admin@<lxc-ip>` works, then run `sudo -n id -u` (expected output: `0`). `NOPASSWD:ALL` gives full root-equivalent access; secure the private key and restrict SSH reachability to trusted networks.
+
+---
+
 ## 4.1 AdGuard Home — Split-Horizon DNS
 
 AdGuard Home runs in its own LXC to provide two things: network-wide ad blocking, and local DNS rewrites that make `*.yourdomain.com` resolve to Nginx Proxy Manager on your LAN (and over Tailscale — see [section 12](12-tailscale-remote-access.md)).
@@ -57,6 +100,8 @@ In Proxmox web UI: **Create CT**
 | Start at boot | ✅ Yes |
 
 Start the LXC.
+
+Before installing AdGuard Home, complete [the Debian LXC SSH administrator setup](#401-add-an-ssh-administrator-to-a-debian-lxc) from the AdGuard LXC console.
 
 ### Install AdGuard Home
 
@@ -177,6 +222,8 @@ lxc.cap.drop:
 ```
 
 Start the LXC.
+
+Before installing Docker, complete [the Debian LXC SSH administrator setup](#401-add-an-ssh-administrator-to-a-debian-lxc) from the Docker LXC console.
 
 ---
 
