@@ -53,6 +53,130 @@ Run through the config:
 
 > **Known issue: conversations fill the context window.** Hermes accumulates conversation history without trimming it. On Ollama's default 32K window, an agent conversation in daily use grows to fill the window within just a few responses; from then on every turn gets cut off at the ceiling (`truncated = 1` in the Ollama logs), which Hermes reports as "reasoning consumed the entire budget" or a generic provider error. Set `OLLAMA_CONTEXT_LENGTH=65536` on the Ollama server (see [Inference Backends § Context Length Configuration](04-inference-backends.md)) — and expect to need conversation trimming eventually regardless of window size.
 
+## Configure OpenRouter with a local Ollama fallback
+
+This section configures OpenRouter as Hermes's primary inference provider and your Ollama VM as a fallback. Run the Hermes commands on the OpenCode LXC as the `opencode` account (the same account that runs Hermes), not on your workstation. Run Ollama commands on the Ollama VM. This changes Hermes's **agent model**; it does not change the Ollama backend used by other services.
+
+### 1. Check the Ollama endpoint and model
+
+On the Ollama VM, make sure the model is installed. `qwen3:30b` is an example, not a requirement; use a model that fits your available RAM/VRAM.
+
+```bash
+ollama pull qwen3:30b
+ollama list
+```
+
+From the Hermes host, replace `<ollama_ip_or_dns>` with the Ollama VM's private LAN or Tailscale address and check connectivity:
+
+```bash
+curl -fsS http://<ollama_ip_or_dns>:11434/api/tags
+curl -fsS http://<ollama_ip_or_dns>:11434/v1/models
+```
+
+The Ollama service must listen on an address reachable from the Hermes host. Restrict port `11434` to trusted homelab clients in your firewall; do not expose this unauthenticated endpoint to the public internet. For the existing Ollama VM network and context setup, see [Ollama + Open WebUI](../home-ai-guide/09-ollama-open-webui.md) and [Inference Backends](04-inference-backends.md). Hermes's current local-model guide recommends a context window of at least 64K for agent tool use; make sure the server actually serves the configured window, not just that the model supports it.
+
+### 2. Select OpenRouter as the primary model
+
+On the Hermes host, exit any active Hermes chat and run:
+
+```bash
+hermes --version
+hermes model
+```
+
+In the interactive provider/model picker, select **OpenRouter**, authenticate with an API key (or use the offered OpenRouter browser login), then choose or enter this exact model ID:
+
+```text
+nvidia/nemotron-3-ultra-550b-a55b:free
+```
+
+The `:free` suffix is part of the OpenRouter model ID. Let Hermes prompt for the key; do not put a real key in a command, this Markdown file, or a checked-in config file. Hermes stores API-key credentials in the private `~/.hermes/.env` file and writes the provider/model selection to `~/.hermes/config.yaml`. `hermes config set OPENROUTER_API_KEY ...` also writes to `.env`, but entering a key as a command argument can leave it in shell history, so use the interactive picker instead.
+
+Confirm the saved route without displaying any key:
+
+```bash
+hermes config get model.provider
+hermes config get model.default
+hermes auth status openrouter
+```
+
+The main model block should resolve to this shape (Hermes may also write `base_url` and `api_mode`):
+
+```yaml
+model:
+  provider: openrouter
+  default: nvidia/nemotron-3-ultra-550b-a55b:free
+```
+
+If the exact model ID is not in the live picker, check OpenRouter's [current model page](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b) and select the free variant only if it is still offered. Model availability and free-provider capacity can change.
+
+### 3. Add the fallback chain
+
+Hermes uses a top-level `fallback_providers` list; it does **not** use `model.fallbacks`. Add entries in the order you want them tried. The optional OpenRouter `openrouter/free` router comes before the local server below. It selects among currently available free models, so the exact model used is not pinned.
+
+Run the interactive manager on the Hermes host:
+
+```bash
+hermes fallback add
+```
+
+Add `openrouter` with model `openrouter/free`, then run the same command again and choose **Custom endpoint** for Ollama. Enter `http://<ollama_ip_or_dns>:11434/v1`, the exact installed Ollama model name (for example `qwen3:30b`), and no API key. Replace the host placeholder with the same private address tested above. If your installed Hermes version does not offer a custom endpoint in this picker, edit `~/.hermes/config.yaml` with `hermes config edit` and merge this top-level list with the rest of the file:
+
+```yaml
+fallback_providers:
+  - provider: openrouter
+    model: openrouter/free
+  - provider: custom
+    model: qwen3:30b
+    base_url: http://<ollama_ip_or_dns>:11434/v1
+```
+
+Do not replace the entire config file with this snippet. Leave `api_key` out for a local Ollama endpoint; Ollama's OpenAI-compatible API ignores the placeholder key Hermes supplies for keyless local servers. If you prefer not to use the extra OpenRouter router, omit its entry and keep only the custom Ollama entry. Check the order and routes without revealing credentials:
+
+```bash
+hermes fallback list
+hermes fallback check
+```
+
+`hermes fallback check --live` is optional and sends a small inference request to each eligible fallback; it can use OpenRouter free quota. The current schema also supports `base_url` on a `provider: custom` fallback entry. Do not copy the obsolete nesting `model: { fallbacks: ... }`, nor put an Ollama API key in the file.
+
+### 4. Validate and test
+
+Run Hermes diagnostics and a short ordinary request:
+
+```bash
+hermes config check
+hermes doctor
+hermes chat --oneshot -q "Reply with exactly: ok"
+```
+
+To check **automatic fallback**, first ensure `hermes fallback check --live` reports the Ollama entry ready. Then, if you want an end-to-end test, run a one-off request using a deliberately nonexistent OpenRouter model ID; replace the example suffix with a random string so it cannot collide with a real model:
+
+```bash
+hermes chat --oneshot --provider openrouter \
+  --model nvidia/nemotron-3-ultra-550b-a55b:free-NOT-A-REAL-MODEL-<random> \
+  -q "Reply with exactly: fallback-ok"
+```
+
+The OpenRouter lookup should fail, after which Hermes should report a model-fallback notice and answer using the next configured entry. With `openrouter/free` first, a successful answer may come from that entry rather than Ollama; to test Ollama specifically, temporarily remove the `openrouter/free` entry, repeat this one-off test, then restore the entry. This is an optional failure-path test, not a normal way to use the agent. Do not use a paid model ID or leave a deliberately invalid model as the configured default.
+
+### Account limits and the Gemini experiment
+
+OpenRouter's [current rate-limit documentation](https://openrouter.ai/docs/limits) lists free-model request limits of 20 requests/minute and 50/day when an account has purchased less than $10 in credits, and 20/minute and 1,000/day after at least $10 in lifetime credit purchases. It describes a purchase threshold, not a required single $10 deposit or a promise that free models will have capacity. The same documentation currently notes that rounding/top-up fees can make the higher daily ceiling start at $9 purchased; check the live limits and `GET /api/v1/key` for the account-specific free-model counter. A credit purchase adds account credit; it is not spent merely because a `:free` model is selected, but paid models or other paid features can consume the balance. Eligibility, counters, capacity, and policy may change.
+
+The earlier Gemini test recorded `gemini-3.8-flash` returning HTTP 429 while Hermes sent its large prompt/tool context. Treat that as an observed account/test outcome, not proof of a universal 250K input-tokens-per-minute limit. Google's [rate-limit documentation](https://aistudio.google.com/docs/rate-limits) says active limits vary by model, project, and usage tier and should be checked in AI Studio; Hermes can also make additional model calls for auxiliary tasks. This guide does not configure Gemini as a fallback.
+
+### Troubleshooting
+
+| Symptom | Check and action |
+|---|---|
+| OpenRouter HTTP 401 | A 401 means the key is missing, invalid, disabled, or not being used for the selected provider. Check `hermes auth status openrouter`, make sure `model.provider` is `openrouter`, and use `hermes model` to enter/replace the key through its prompt. Do not paste the key into a diagnostic command or share `.env`. `hermes auth reset openrouter` only clears a provider cooldown; it does not repair or replace a bad key. |
+| OpenRouter HTTP 400 or model not found | Copy the full model ID from OpenRouter's live catalog, including provider prefix and `:free` suffix. A short alias or a model ID belonging to another provider may be invalid. Check the reported error for an unsupported request parameter; don't guess at substitutions. |
+| HTTP 429 | Determine which service returned it: OpenRouter's free request-per-minute/day limit, an upstream provider's capacity, or another provider such as Gemini's project/model quota. Check response status/headers and `hermes logs errors --since 30m`; honor any `Retry-After`, inspect OpenRouter usage/limits, and let the configured fallback take over. A 429 does not imply the same fixed token limit for every account. |
+| Ollama fallback is not ready | On the Hermes host, re-run the `/api/tags` and `/v1/models` curls using the real host address. On the Ollama VM, confirm the model appears in `ollama list`, the service listens beyond loopback, firewall rules permit the Hermes host, and the server context is large enough. Then run `hermes fallback check` again. |
+
+Sources: [Hermes provider setup](https://hermes-agent.nousresearch.com/docs/integrations/providers), [Hermes fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers), [Hermes CLI reference](https://hermes-agent.nousresearch.com/docs/reference/cli-commands), [OpenRouter model](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b), [Ollama OpenAI compatibility](https://docs.ollama.com/openai), and [Ollama Qwen3 library](https://ollama.com/library/qwen3:30b).
+
 ---
 
 ## Web Dashboard
