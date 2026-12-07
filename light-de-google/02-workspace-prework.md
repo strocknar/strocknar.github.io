@@ -6,6 +6,8 @@
 
 [&larr; Overview & Strategy](./01-overview) | [Next: Migration &rarr;](03-migration)
 
+For role-specific instructions, use the [End-user migration checklist](end-user-checklist) or the [Administrator runbook](administrator-runbook).
+
 This section covers everything you need to set up your new infrastructure *before* touching your existing Google Workspace configuration. The goal is to ensure your new email handler (PurelyMail) and archive (Gmail) are ready to receive mail and that your mail client (Thunderbird) is configured.
 
 ## 1. Create the free Gmail archive account

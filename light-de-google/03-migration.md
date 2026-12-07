@@ -6,6 +6,8 @@
 
 [&larr; Workspace Prework](./02-workspace-prework) | [Next: Cutover & Post-migration &rarr;](04-cutover-and-post-migration)
 
+For role-specific instructions, use the [End-user migration checklist](end-user-checklist) or the [Administrator runbook](administrator-runbook).
+
 This section covers the actual data movement. Choose your track for data (Email, Drive, Photos, etc.) and handle your notes, passwords, and privacy settings.
 
 ### Choose your track
@@ -13,11 +15,11 @@ This section covers the actual data movement. Choose your track for data (Email,
 - **Track A — Gmail sink:** no homelab, or you want to keep Google Photos’ polish. Written for an Android phone only — no desktop required. Everything lands in the free account’s 15GB. Simplest path; requires quota vigilance.
 - **Track B — Homelab exit:** data leaves Google entirely — files to Nextcloud, photos to Immich, contacts/calendar to Nextcloud CalDAV/CardDAV. More work; assumes a running homelab.
 
-### Track A — Gmail sink (no homelab)
+### Track A — Gmail sink
 
 This track is written for someone with **only an Android phone** — every step happens in Chrome or a Google app on the phone. Desktop readers can follow the same steps in a desktop browser.
 
-1. **Historical mail — forward keepers, archive the rest** — bulk mail can’t be merged into the Gmail pool from a phone: Thunderbird for Android cannot import `.mbox` archives. The phone-only equivalent is two moves:
+1. **EMails you want to keep — forward keepers, archive the rest** — bulk mail can’t be merged into the Gmail pool from a phone: Thunderbird for Android cannot import `.mbox` archives. The phone-only equivalent is two moves:
    1. **Forward the keepers:** in the Workspace Gmail, forward important messages to your custom-domain address — the PurelyMail catch-all set up in §2 lands them in the archive account.
    2. **Archive the bulk:** [takeout.google.com](https://takeout.google.com) → **Deselect all** → select **Mail** → export the `.mbox` zip → keep it in Drive or Downloads as a permanent backup, readable in any desktop Thunderbird.
    > **Desktop readers:** to merge bulk mail into the archive account instead, import the `.mbox` files (Thunderbird: Tools → Import → Mail files) and drag the folders onto the archive account’s IMAP folders — or run Track B’s `imapsync`.

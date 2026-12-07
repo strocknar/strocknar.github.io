@@ -173,7 +173,23 @@ The earlier Gemini test recorded `gemini-3.8-flash` returning HTTP 429 while Her
 | OpenRouter HTTP 401 | A 401 means the key is missing, invalid, disabled, or not being used for the selected provider. Check `hermes auth status openrouter`, make sure `model.provider` is `openrouter`, and use `hermes model` to enter/replace the key through its prompt. Do not paste the key into a diagnostic command or share `.env`. `hermes auth reset openrouter` only clears a provider cooldown; it does not repair or replace a bad key. |
 | OpenRouter HTTP 400 or model not found | Copy the full model ID from OpenRouter's live catalog, including provider prefix and `:free` suffix. A short alias or a model ID belonging to another provider may be invalid. Check the reported error for an unsupported request parameter; don't guess at substitutions. |
 | HTTP 429 | Determine which service returned it: OpenRouter's free request-per-minute/day limit, an upstream provider's capacity, or another provider such as Gemini's project/model quota. Check response status/headers and `hermes logs errors --since 30m`; honor any `Retry-After`, inspect OpenRouter usage/limits, and let the configured fallback take over. A 429 does not imply the same fixed token limit for every account. |
+| `Unknown provider 'custom:ollama'` | Hermes is configured to use a *named* custom endpoint called `ollama`, but `providers.ollama` is missing from `~/.hermes/config.yaml`. Re-run `hermes model` and configure the endpoint, or add the named-provider block shown below. |
 | Ollama fallback is not ready | On the Hermes host, re-run the `/api/tags` and `/v1/models` curls using the real host address. On the Ollama VM, confirm the model appears in `ollama list`, the service listens beyond loopback, firewall rules permit the Hermes host, and the server context is large enough. Then run `hermes fallback check` again. |
+
+For a named Ollama endpoint, merge this into `~/.hermes/config.yaml` (keep the rest of the file):
+
+```yaml
+providers:
+  ollama:
+    api: http://<ollama_ip_or_dns>:11434/v1
+    default_model: qwen3:30b
+
+model:
+  provider: custom:ollama
+  default: qwen3:30b
+```
+
+Use the exact model tag installed on Ollama. `provider: custom:ollama` requires the matching `providers.ollama` entry; by contrast, the fallback example above uses the generic `provider: custom` and supplies its URL directly on that fallback entry.
 
 Sources: [Hermes provider setup](https://hermes-agent.nousresearch.com/docs/integrations/providers), [Hermes fallback providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers), [Hermes CLI reference](https://hermes-agent.nousresearch.com/docs/reference/cli-commands), [OpenRouter model](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b), [Ollama OpenAI compatibility](https://docs.ollama.com/openai), and [Ollama Qwen3 library](https://ollama.com/library/qwen3:30b).
 
