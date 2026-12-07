@@ -28,6 +28,16 @@ Google One adds storage to this account; it does not replace a separate backup. 
 
 ## 2. Wait for your administrator to set up mail routing
 
+1. **Set up email forwarding from your Workspace account to your new Gmail account**. While signed in to your Workspace account:
+   1. Go to [mail.google.com](https://mail.google.com) or [gmail.google.com](https://gmail.google.com).
+   2. Click the gear icon ⚙ and select **See all settings**.
+   3. Go to **Forwarding and POP/IMAP** tab.
+   4. Under "Forwarding", check **Forward a copy of incoming mail to** and enter your new Gmail address.
+   5. Click **Save Changes**.
+   6. Check your new Gmail account for a message from Google asking you to confirm the forwarding address.
+   7. Open that confirmation message and click **Confirm**.
+
+
 Your administrator will configure PurelyMail and your domain’s DNS. You do not need to create a PurelyMail account or change DNS yourself.
 
 1. Give your administrator the custom-domain address or addresses you use and the new Gmail address where you want mail delivered.
@@ -73,6 +83,9 @@ To copy photos into your new Google Photos library:
 2. Choose **All photos**, enter your new Gmail account, and send the invitation.
 3. Sign in to the new account and accept the invitation. Turn on the option to save the shared photos to your library.
 4. For an independent backup, use [Google Takeout](https://takeout.google.com), select **Google Photos**, create the export, and save all downloaded parts.
+   4. For an independent backup, use [Google Takeout](https://takeout.google.com) to export all photos.
+      This is recommended as an extra safety measure beyond the Partner Sharing option.
+
 
 ### Contacts
 
