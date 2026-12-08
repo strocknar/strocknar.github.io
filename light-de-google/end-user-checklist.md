@@ -21,41 +21,33 @@ You will need your phone, access to your Workspace account, and enough time to c
 Use a new personal Gmail account as your long-term archive. Do not use the Workspace account you are leaving.
 
 1. A new Gmail Account should have been created for you. If not, create the Gmail account at [accounts.google.com/SignUp](https://accounts.google.com/SignUp).
-2. **Sign up for Google One using this new Gmail account.** Before choosing a plan, check the profile icon/email shown in Google One to make sure you are not signed in to your old Workspace account. Choose storage that fits the mail, files, and photos you intend to keep.
-3. Open [one.google.com/storage](https://one.google.com/storage) and confirm that the subscription and storage are associated with the new Gmail account.
+2. **Sign up for Google One using this new Gmail account.** Open [one.google.com/storage](https://one.google.com/storage)
+3. Before choosing a plan, check the profile icon/email shown in Google One to make sure you are not signed in to your old Workspace account.
+4. Choose storage that fits the mail, files, and photos you intend to keep.
 
 Google One adds storage to this account; it does not replace a separate backup. Keep another copy of important exports until you have verified the migration.
 
-## 2. Wait for your administrator to set up mail routing
+## 2. Forward Workspace mail to your new Gmail account
 
-1. **Set up email forwarding from your Workspace account to your new Gmail account**. While signed in to your Workspace account:
-   1. Go to [mail.google.com](https://mail.google.com) or [gmail.google.com](https://gmail.google.com).
-   2. Click the gear icon ⚙ and select **See all settings**.
-   3. Go to **Forwarding and POP/IMAP** tab.
-   4. Under "Forwarding", check **Forward a copy of incoming mail to** and enter your new Gmail address.
-   5. Click **Save Changes**.
-   6. Check your new Gmail account for a message from Google asking you to confirm the forwarding address.
-   7. Open that confirmation message and click **Confirm**.
+While signed in to your Workspace account:
 
+1. Go to [mail.google.com](https://mail.google.com) or [gmail.google.com](https://gmail.google.com).
+2. Click the gear icon ⚙ and select **See all settings**.
+3. Open the **Forwarding and POP/IMAP** tab.
+4. Under **Forwarding**, select **Forward a copy of incoming mail to** and enter your new Gmail address.
+5. Click **Save Changes**.
+6. Check your new Gmail account for a message asking you to confirm the forwarding address, then open it and click **Confirm**.
 
-Your administrator will configure PurelyMail and your domain’s DNS. You do not need to create a PurelyMail account or change DNS yourself.
-
-1. Give your administrator the custom-domain address or addresses you use and the new Gmail address where you want mail delivered.
-2. The administrator will set up forwarding and test it before changing DNS.
-3. Wait for the administrator to confirm the DNS change is complete and tell you how to obtain your PurelyMail SMTP login details.
-
-If the administrator asks you to verify a test message, confirm whether it arrived in your new Gmail account. Do not send passwords or app passwords to the administrator.
+This forwards new Workspace messages to your new Gmail account. Keep the Workspace account active while you finish the migration.
 
 ## 3. Set up email on your devices
 
-After your administrator confirms the DNS change:
+Prepare Thunderbird now. Wait until the last step to test custom-domain sending and receiving.
 
 1. Install Thunderbird on each device. On Android, install Thunderbird for Android from Google Play or F-Droid.
 2. Add your new Gmail account using Google sign-in (OAuth).
-3. Add an identity for each custom-domain address in Thunderbird’s account settings. Set the SMTP server to `smtp.purelymail.com`, port `465`, with SSL/TLS. Use the PurelyMail username and app password provided through your administrator’s approved secure process; do not use your main account password or share the app password.
-4. Send a test message from each custom-domain identity to an address you can check. Reply to it and confirm the reply uses the correct From address.
-5. Send a message to each custom-domain address and confirm it arrives in the new Gmail account.
-6. On your phone, mark a message as read. Confirm that Thunderbird shows it as read on your other device.
+3. Add an identity for each custom-domain address in Thunderbird’s account settings. When your administrator provides the SMTP details, enter server `smtp.purelymail.com`, port `465`, and SSL/TLS. Use the PurelyMail username and app password provided through the administrator’s approved secure process; do not use your main account password or share the app password.
+4. On your phone, mark a Gmail message as read. Confirm that Thunderbird shows it as read on your other device.
 
 The PurelyMail routing rule forwards incoming mail to Gmail. Do not add PurelyMail as a second inbox unless your administrator says a separate mailbox has been set up for you.
 
@@ -141,12 +133,11 @@ If you want to keep using Google Password Manager, first sign Chrome in to your 
 - If you use Google Voice, contact your administrator now. An organization-owned number may need to be transferred or released before the Workspace account is removed.
 - Change your search engine to DuckDuckGo if that is part of your move away from Google.
 
-## 6. Final check: tell your administrator when you are ready
+## 6. Final check: prepare for the mail cutover
 
 Do not ask for Workspace cancellation until you can check every item that applies to you:
 
-- [ ] New Gmail receives forwarded mail and Google One is active on the new account.
-- [ ] Thunderbird can send and receive using each custom-domain address.
+- [ ] Google One is active on the new account.
 - [ ] Important historical mail is imported or safely archived.
 - [ ] Drive files and photos are present in the destination and open correctly.
 - [ ] Contacts and calendar events are present in the destination.
@@ -156,4 +147,14 @@ Do not ask for Workspace cancellation until you can check every item that applie
 - [ ] Any app backups and Google Voice number have been handled.
 - [ ] Google One storage has enough room for ongoing mail and data.
 
-Tell your administrator when you have finished and report anything you could not move. Keep the old account active until the administrator confirms the final transition date. See [Cutover and Post-migration](04-cutover-and-post-migration) for the final verification and cancellation steps.
+Tell your administrator when these items are complete and report anything you could not move. Keep the old account active. Next, complete the mail-routing step below.
+
+## 7. Set up custom-domain mail routing (last step)
+
+Complete this step after you have moved and checked your data. Your administrator will configure PurelyMail and your domain’s DNS.
+
+1. Give your administrator the new Gmail address where you want custom-domain mail delivered if you have not already done so. The administrator will configure PurelyMail forwarding, test it, and then update your domain’s DNS. Wait for confirmation that the DNS change is complete and for your PurelyMail SMTP login details.
+2. If asked, confirm that a test message reaches your new Gmail account.
+3. In Thunderbird, send a test message from each custom-domain identity to an address you can check. Reply and confirm it uses the correct From address. Send a message to each custom-domain address and confirm it arrives in your new Gmail account.
+
+Do not send passwords or app passwords to your administrator. Keep the Workspace account active until your administrator confirms the final transition date. See [Cutover and Post-migration](04-cutover-and-post-migration) for final verification and cancellation.
