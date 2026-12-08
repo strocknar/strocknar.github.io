@@ -83,9 +83,7 @@ To copy photos into your new Google Photos library:
 2. Choose **All photos**, enter your new Gmail account, and send the invitation.
 3. Sign in to the new account and accept the invitation. Turn on the option to save the shared photos to your library.
 4. For an independent backup, use [Google Takeout](https://takeout.google.com), select **Google Photos**, create the export, and save all downloaded parts.
-   4. For an independent backup, use [Google Takeout](https://takeout.google.com) to export all photos.
-      This is recommended as an extra safety measure beyond the Partner Sharing option.
-
+  - **IMPORTANT** Make sure to do this. It is I confirmed whether photos will be removed from partner sharing after the workspace is cancelled. 
 
 ### Contacts
 
