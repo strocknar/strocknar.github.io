@@ -51,6 +51,33 @@ Run through the config:
 
 > **Known issue: conversations fill the context window.** Hermes accumulates conversation history without trimming it. On Ollama's default 32K window, an agent conversation in daily use grows to fill the window within just a few responses; from then on every turn gets cut off at the ceiling (`truncated = 1` in the Ollama logs), which Hermes reports as "reasoning consumed the entire budget" or a generic provider error. Set `OLLAMA_CONTEXT_LENGTH=65536` on the Ollama server (see [Inference Backends § Context Length Configuration](04-inference-backends.md)) — and expect to need conversation trimming eventually regardless of window size.
 
+## Configure Compression
+
+Run `hermes config edit` and add or update these sections:
+
+```yaml
+model:
+  context_length: 65536       # Pins the ceiling so Hermes knows when to trim/compact
+
+compression:
+  enabled: true
+  # 1. Zero-LLM-call client-side trimming of large old tool outputs
+  proactive_prune_tokens: 32000        # Starts clearing stale tool outputs at ~32k tokens
+  proactive_prune_min_result_chars: 4000 # Tool outputs larger than ~4k chars get trimmed
+  proactive_prune_min_reclaim_tokens: 4096
+
+  # 2. LLM-summarized compaction when conversation still grows past limit
+  threshold_tokens: 48000              # Hard token cap (overrides percentage floors)
+  tail_mode: lean                      # Keeps a compact recent tail + summary pointers
+  protect_first_n: 3                   # Pins system + initial task messages
+  protect_last_n: 12                   # Keeps the last 12 messages verbatim
+  idle_compact_after_seconds: 1800     # Compacts bloated threads after 30 min idle
+
+auxiliary:
+  compression:
+    reasoning_effort: low              # Prevents summary calls from thinking too long
+```
+
 ## Configure the product-owner and worker profiles
 
 Hermes profiles have independent model/provider settings and plugin enablement. Configuring OpenRouter or Superpowers for the default profile does not automatically configure the named profiles. Use the existing OpenRouter setup below as the model/provider reference: `product-owner` uses the same Nemotron model ID, while `implementer`, `researcher`, and `reviewer` use the Ollama server on the Home AI build.
@@ -115,7 +142,7 @@ If Hermes reports that it installed the plugin but refused to enable it, first r
 
 ```bash
 hermes pm install
-hermes -p product-owner plugins enable superpowers
+hermes -p <profile> plugins enable superpowers
 ```
 
 This resolved the enablement error on the tested Hermes install. Do not edit or add a `$schema` field to any `plugin.json`: Superpowers' Hermes integration uses its Hermes plugin manifest, and a `plugin.json` may belong to a different agent platform.
@@ -387,7 +414,7 @@ To create your initial Discord bot application, you must sign into the [Discord 
 4. Copy Your Secret Token: 
     1. Find the Token area near the top of the Bot page
     2. Click Reset Token, and copy the private token string immediately before it becomes hidden forever
-
+6
 ### Invite the Bot to Your Server
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and click on your Hermes application.

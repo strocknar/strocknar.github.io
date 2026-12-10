@@ -58,6 +58,7 @@ sudo systemctl edit ollama
 [Service]
 Environment="OLLAMA_FLASH_ATTENTION=1"
 Environment="OLLAMA_KV_CACHE_TYPE=q8_0"
+Environment="OLLAMA_CONTEXT_LENGTH=65536"
 ```
 
 ```bash
@@ -65,7 +66,8 @@ sudo systemctl daemon-reload
 sudo systemctl restart ollama
 ```
 
-`OLLAMA_FLASH_ATTENTION=1` is required for `OLLAMA_KV_CACHE_TYPE` to take effect — setting the cache type alone does nothing without it. `q8_0` halves KV cache VRAM usage with minimal quality impact for normal text generation.
+- `OLLAMA_FLASH_ATTENTION=1` is required for `OLLAMA_KV_CACHE_TYPE` to take effect — setting the cache type alone does nothing without it. `q8_0` halves KV cache VRAM usage with minimal quality impact for normal text generation. 
+- `OLLAMA_CONTEXT_LENGTH` is needed for Hermes. Its agentic tool loop requires at 64k tokens.
 
 > **Not all models benefit equally.** Devstral Small 2 and DeepSeek-R1-Distill 14B are dense transformers whose KV cache grows linearly with context — `q8_0` saves real VRAM on these (up to ~2.5GB at 32K context on Devstral). Qwen 3.6 27B and Gemma 4 26B-A4B use hybrid attention architectures that keep KV cache small by design — quantizing it barely moves the needle for those two. See [Model Reference](06-model-reference.md) for the full VRAM-at-context breakdown.
 
