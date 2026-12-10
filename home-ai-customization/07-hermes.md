@@ -1,6 +1,6 @@
 ---
 title: Hermes Agent Integration
-description: Install and configure the Hermes Agent web dashboard for managing AI agents with OpenCode
+description: Install Hermes Agent and configure profile-specific skills, Discord bots, and OpenCode integration
 ---
 
 [← Model Reference](06-model-reference.md)
@@ -32,26 +32,93 @@ sudo -iu opencode
 # Install Hermes
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 ```
-
 Run through the config:
-- Select "Custom endppoint (enter URL manually) for the provider
+- Select "Custom endpoint (enter URL manually)" for the provider
   - Point to `http://<ollama-ip>:11434/v1` (the OpenAI-compatible endpoint)
   - No API key
   - Select one of the available models
-  - Auto detect the context length 
-- Medium for the thinking (if the model can use it, otherwise disable)
+  - Auto-detect the context length
+- Medium for thinking (if the model supports it; otherwise disable)
 - Terminal backend: Local
-- Enable any platforms you want (or none and just hit Enter), then configure them
-  - See the [Discord](#setting-up-discord) section for more instructions on that
-- For "Tools for CLI"
-  - Select Kanban and possibly context engine
-- Choose the "Browser Use"
+- Enable any platforms you want (or none and just press Enter), then configure them
+  - See the [Discord](#setting-up-discord) section for more instructions
+- For "Tools for CLI", select Kanban and possibly the context engine
+- Choose "Browser Use"
 - I chose "OpenAI (Codex auth) [free]" for the image provider
-- Piper for the TTS
-- Use searxng for the search
-- Most everything else is just defaults (but use your best judgment)
+- Piper for TTS
+- Use SearXNG for search
+- Most everything else can stay at the defaults
 
 > **Known issue: conversations fill the context window.** Hermes accumulates conversation history without trimming it. On Ollama's default 32K window, an agent conversation in daily use grows to fill the window within just a few responses; from then on every turn gets cut off at the ceiling (`truncated = 1` in the Ollama logs), which Hermes reports as "reasoning consumed the entire budget" or a generic provider error. Set `OLLAMA_CONTEXT_LENGTH=65536` on the Ollama server (see [Inference Backends § Context Length Configuration](04-inference-backends.md)) — and expect to need conversation trimming eventually regardless of window size.
+
+## Configure the product-owner and worker profiles
+
+Hermes profiles have independent model/provider settings and plugin enablement. Configuring OpenRouter or Superpowers for the default profile does not automatically configure the named profiles. Use the existing OpenRouter setup below as the model/provider reference: `product-owner` uses the same Nemotron model ID, while `implementer`, `researcher`, and `reviewer` use the Ollama server on the Home AI build.
+
+### Set each profile's model
+
+Run the interactive model picker on the Hermes host as `opencode` for each profile. Select OpenRouter and the same exact model ID configured for the default profile for `product-owner`. For the worker profiles, select **Custom endpoint**, enter `http://<ollama_ip_or_dns>:11434/v1`, the installed Ollama model tag, and no API key. Replace every placeholder with the actual endpoint/model values used by your Home AI build.
+
+```bash
+hermes -p product-owner model
+hermes -p implementer model
+hermes -p researcher model
+hermes -p reviewer model
+```
+
+For example, if the default profile uses `nvidia/nemotron-3-ultra-550b-a55b:free`, select that exact ID for `product-owner`; the `:free` suffix is part of the OpenRouter model ID. Confirm the saved provider/model on each profile without displaying credentials:
+
+```bash
+hermes -p product-owner config get model.provider
+hermes -p product-owner config get model.default
+hermes -p implementer config get model.provider
+hermes -p implementer config get model.default
+hermes -p researcher config get model.provider
+hermes -p researcher config get model.default
+hermes -p reviewer config get model.provider
+hermes -p reviewer config get model.default
+```
+
+The OpenRouter setup later in this section configures the default profile. These profile-specific model-picker steps are still required; changing the default model does not update existing profiles. Use the Ollama endpoint and firewall checks below if a worker cannot reach the server.
+
+### Install Superpowers for all four profiles
+
+Superpowers adds workflows such as brainstorming, writing plans, test-driven development, systematic debugging, and code review. Hermes plugins are installed and enabled per profile. Install it for `product-owner`, `implementer`, `researcher`, and `reviewer` so each role can use the workflows relevant to its task.
+
+First prepare Hermes' managed dependency environment. The `product-owner` profile was installed earlier in this guide; enable it if it is currently disabled. Install and enable Superpowers for the three workers:
+
+```bash
+hermes pm install
+
+hermes -p product-owner plugins enable superpowers
+hermes -p implementer plugins install obra/superpowers --enable
+hermes -p researcher plugins install obra/superpowers --enable
+hermes -p reviewer plugins install obra/superpowers --enable
+```
+
+If the `product-owner` plugin is not installed, use `hermes -p product-owner plugins install obra/superpowers --enable` instead of `plugins enable`. Likewise, if a worker already has the plugin installed, use `hermes -p <profile> plugins enable superpowers` rather than reinstalling it.
+
+Verify each profile reports Superpowers enabled:
+
+```bash
+hermes -p product-owner plugins list
+hermes -p implementer plugins list
+hermes -p researcher plugins list
+hermes -p reviewer plugins list
+```
+
+Start fresh conversations after installation so each profile receives the Superpowers bootstrap on its first turn. Superpowers' Hermes integration has no post-compaction hook; if its workflows stop triggering after a long conversation compacts, start a new conversation.
+
+### If a plugin installs but remains disabled
+
+If Hermes reports that it installed the plugin but refused to enable it, first run `hermes pm install`, then retry the enable for the affected profile. For example:
+
+```bash
+hermes pm install
+hermes -p product-owner plugins enable superpowers
+```
+
+This resolved the enablement error on the tested Hermes install. Do not edit or add a `$schema` field to any `plugin.json`: Superpowers' Hermes integration uses its Hermes plugin manifest, and a `plugin.json` may belong to a different agent platform.
 
 ## Configure OpenRouter with a local Ollama fallback
 
@@ -315,8 +382,8 @@ To create your initial Discord bot application, you must sign into the [Discord 
     1. Click on the Bot tab in the left sidebar menu
     2. Customize your bot display name or profile image
     3. Toggle Public Bot to ON under authorization options
-3. Turn on Privileged Gateway Intents: 
-    1. Scroll down to the Privileged Gateway Intents section on the same page and toggle ON both Server Members Intent and Message Content Intent, then click Save Changes.
+3. Turn on the required Privileged Gateway Intent:
+  1. Scroll down to Privileged Gateway Intents and enable Message Content Intent, then click Save Changes. Server Members Intent is only needed if you use username-based or role-based allowlists; Presence Intent is not required.
 4. Copy Your Secret Token: 
     1. Find the Token area near the top of the Bot page
     2. Click Reset Token, and copy the private token string immediately before it becomes hidden forever
@@ -325,9 +392,9 @@ To create your initial Discord bot application, you must sign into the [Discord 
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and click on your Hermes application.
 2. In the left sidebar, click on Installation.
-3. Under the Installation Contexts section, ensure that Guild Install (this allows server installations) and User Install (this allows user DMs) are checked.
+3. Under Installation Contexts, enable Guild Install. User Install is optional; a normal bot can receive your DMs when you and the bot share a server.
 4. Look down at the Default Install Link section. Change the dropdown menu from "None" to Discord Provided Link.
-5. Under Guild Install -> Scopes: Hit the dropdown and select "bot".
+5. Under Guild Install → Scopes, select `bot` and `applications.commands`.
 6. Under Permissions, select the following checkmarks:
     - View Channels (Read Messages)
     - Send Messages
@@ -335,6 +402,27 @@ To create your initial Discord bot application, you must sign into the [Discord 
 7. Click the Copy button next to the generated URL at the top of the Installation page.
 8. Paste this link into a new browser tab.
 9. Select either your server from the dropdown list or install the application to your Account / Profile, click Continue, and then click Authorize.
+
+### Give the product-owner profile its own Discord bot
+
+To DM `product-owner` directly, give that Hermes profile a dedicated Discord bot. This keeps it separate from the default agent. Create a second Discord application and bot by repeating the Developer Portal steps above, then invite that bot to your Hermes server. Keep each bot token private.
+
+Configure the bot for the named Hermes profile on the OpenCode LXC:
+
+```bash
+hermes -p product-owner setup gateway
+```
+
+Choose Discord, enter the new bot's token in the prompt, and allowlist your own Discord user when the wizard offers it. The wizard configures the bot for `product-owner`; do not copy the default profile's Discord token or allowlist into this profile. Hermes denies Discord messages by default when no access policy is configured.
+
+Check that the profile's bot is connected:
+
+```bash
+hermes -p product-owner gateway status
+hermes gateway status
+```
+
+On a multiplexed Hermes host, the existing default gateway serves unparked named profiles too. Do not install a second gateway service for `product-owner`; configure its bot through the profile-scoped setup command above. Once connected, open a DM with the product-owner bot in Discord. Direct messages do not require an @mention. For gateway behavior and current Discord permissions, see the [Hermes Discord setup guide](https://hermesagent.com/docs/user-guide/messaging/discord) and [multi-profile gateway guide](https://hermesagent.com/docs/user-guide/multi-profile-gateways).
 
 ---
 [← Model Reference](06-model-reference.md)
