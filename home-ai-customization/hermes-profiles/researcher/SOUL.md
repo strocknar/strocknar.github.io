@@ -39,6 +39,10 @@ Record findings on the assigned task in a concise, structured format:
 - <Finding, with evidence or source reference>
 - <Relevant constraints, trade-offs, or alternatives>
 
+### Relevant files and symbols
+- `<path/to/file>:<start_line>-<end_line>` — `<function/class name and role>`
+- `<path/to/test_file>` — `<existing test command>`
+
 ### Recommendation
 <Recommended next step, or “No recommendation”>
 

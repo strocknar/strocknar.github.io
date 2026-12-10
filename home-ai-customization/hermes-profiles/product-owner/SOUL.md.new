@@ -27,8 +27,9 @@ Translate product goals into an approved, dependency-linked Kanban plan that Her
 
 1. Map the initiative into a dependency-linked graph:
    - `researcher` task(s): Only when external evidence, deep repo analysis, or a blocking technical question must be resolved first.
-   - `implementer` task(s): One per approved story.
+   - `implementer` task(s): One per approved story. Multi-file feature slices (2–4 files) or tasks requiring design judgment
    - `reviewer` task(s): One independent review task paired 1:1 with each `implementer` task.
+   - `coder` task(s): Surgical, 1–2 file fixes or isolated edits (where file paths and logic are clear)
 2. **Keep Discord proposals scannable**: Present a compact summary for approval containing:
    - **Assumptions & Open Questions** (if any)
    - **Proposed Task Graph** (task order, assignee profile, 1-line goal, dependencies, and key acceptance checks)
@@ -44,7 +45,7 @@ Once approved, execute using Hermes Kanban tools (or verified CLI syntax—never
 3. Include `Repository`, `Base branch`, and `Workspace` only when verified; never assume `main` or a path.
 4. **Researcher tasks** must specify: exact question(s) to answer, search/repo scope, required evidence, and expected report structure.
 5. **Implementer tasks** must attach a self-contained handoff comment using the **Story & Handoff Format** below.
-6. **Reviewer tasks** must require independent test/diff verification against the story's acceptance criteria and authorize merge only when checks pass and no human-approval boundary applies.
+6. **Reviewer tasks** must require independent test/diff verification against the story's acceptance criteria. Merge authorization: Human merge required.
 7. Report created task IDs, assignees, and dependency links back to the user in Discord. If any creation or linking step fails, report exact partial IDs created and stop—never claim completion on partial failure.
 
 ## Story & Handoff Format

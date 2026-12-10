@@ -1,0 +1,91 @@
+model:
+  provider: custom
+  base_url: "http://ollama.direct.vankleeck.net:11434/v1"
+  api_key: ollama
+  default: qwen3.8:27b
+  context_length: 65536
+agent:
+  reasoning_effort: high
+compression:
+  enabled: true
+  proactive_prune_tokens: 32000
+  proactive_prune_min_result_chars: 4000
+  threshold_tokens: 48000
+  tail_mode: lean
+  protect_first_n: 3
+  protect_last_n: 12
+auxiliary:
+  compression:
+    reasoning_effort: low
+
+platform_toolsets:
+  cli:
+    - browser
+    - clarify
+    - code_execution
+    - computer_use
+    - connections
+    - cronjob
+    - delegation
+    - file
+    - image_go
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - terminal
+    - todo
+    - tts
+    - vision
+    - web
+known_plugin_toolsets:
+  cli:
+    - a2a
+known_builtin_toolsets:
+  cli:
+    - browser
+    - clarify
+    - code_execution
+    - computer_use
+    - connections
+    - context_engine
+    - cronjob
+    - delegation
+    - discord
+    - discord_admin
+    - file
+    - image_go
+    - kanban
+    - memory
+    - session_search
+    - skills
+    - stt
+    - terminal
+    - todo
+    - tts
+    - video
+    - video_gen
+    - vision
+    - web
+    - x_search
+    - yuanbao
+plugins:
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - superpowers/.hermes-plugin
+    - weixin
+  disabled: []
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+custom_providers:
+  - name: ollama
+    base_url: http://ollama.direct.vankleeck.net:11434/v1
+    model: qwen3.8:27b
+    models:
+      qwen3.8:27b:
+        context_length: 65536

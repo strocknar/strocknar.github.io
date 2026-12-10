@@ -1,0 +1,47 @@
+model:
+  provider: custom
+  base_url: http://ollama.direct.vankleeck.net:11434/v1
+  default: qwen3.8:27b
+  context_length: 65536
+agent:
+  max_turns: 90
+  tool_use_enforcement: true
+  service_tier: "auto"
+  verify_on_stop: true
+  reasoning_effort: low
+compression:
+  enabled: true
+  proactive_prune_tokens: 32000
+  proactive_prune_min_result_chars: 4000
+  threshold_tokens: 48000
+  tail_mode: lean
+  protect_first_n: 3
+  protect_last_n: 12
+auxiliary:
+  compression:
+    reasoning_effort: low
+custom_providers:
+  - name: ollama
+    base_url: http://192.168.50.4/11434/v1
+  - name: Ollama
+    base_url: http://ollama.direct.vankleeck.net:11434/v1
+    model: qwen3.8:27b
+    models:
+      qwen3.8:27b:
+        context_length: 65536
+plugins:
+  clone_timeout_seconds: 300
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - superpowers/.hermes-plugin
+    - weixin
+  disabled: []
+runtime:
+  nofile_soft_limit: 4096
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin

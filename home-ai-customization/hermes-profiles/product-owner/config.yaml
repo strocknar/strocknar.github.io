@@ -1,0 +1,32 @@
+model:
+  provider: openrouter
+  default: nvidia/nemotron-3-ultra-550b-a55b:free
+  context_length: 131072
+  base_url: "https://openrouter.ai/api/v1"
+  api_mode: chat_completions
+agent:
+  reasoning_effort: medium
+compression:
+  enabled: true
+  proactive_prune_tokens: 48000
+  proactive_prune_min_result_chars: 4000
+  threshold_tokens: 96000
+  tail_mode: lean
+  protect_first_n: 3
+  protect_last_n: 12
+auxiliary:
+  compression:
+    reasoning_effort: low
+plugins:
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - superpowers/.hermes-plugin
+    - weixin
+  disabled: []
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin

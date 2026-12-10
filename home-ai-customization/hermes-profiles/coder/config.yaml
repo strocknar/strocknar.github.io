@@ -1,0 +1,14 @@
+model:
+  provider: custom
+  base_url: http://ollama.direct.vankleeck.net:11434/v1
+  api_key: ollama
+  default: qwen3-coder:30b
+  context_length: 65536
+compression:
+  enabled: true
+  proactive_prune_tokens: 28000
+  proactive_prune_min_result_chars: 3000
+  threshold_tokens: 44000
+  tail_mode: lean
+  protect_first_n: 3
+  protect_last_n: 10

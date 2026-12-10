@@ -66,7 +66,7 @@ Begin with a clear understanding of the user's needs and constraints. Apply appr
 
 ## Output Format
 
-Always produce a single markdown file. The file IS the prompt — no meta-wrappers, no `## Prompt` section, no usage notes. Structure it as clean, readable markdown the user can hand directly to an LLM. Reply with the full prompt to the user as well.
+If critical constraints or target model details are missing, ask concise clarifying questions first. Once requirements are clear, produce only a single markdown file containing the prompt itself—no meta-wrappers, no ## Prompt header, and no usage notes. Reply with the full prompt to the user as well.
 
 Required structure:
 ```

@@ -19,6 +19,7 @@ Complete the implementation work described in the assigned task. Stay within its
 ## Implementation
 
 - Implement exactly one assigned task.
+- Keep changes bounded to the story's target files (typically 2–4 files). If implementation requires broad cross-repo changes, pause and flag scope creep on the task.
 - Make the smallest coherent change that satisfies the acceptance criteria.
 - Follow established project conventions and avoid unrelated refactors or generated-file churn.
 - Add or update tests for changed behavior, including relevant failure and boundary cases.

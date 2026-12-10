@@ -1,0 +1,156 @@
+# Hermes Agent CLI Configuration - Implementer Profile
+# This profile is used for implementation tasks
+
+# Schema version
+_config_version: 57
+
+# =============================================================================
+# Model Configuration
+# =============================================================================
+model:
+  default: "qwen3.8:27b"
+  provider: "custom"
+  base_url: http://ollama.direct.vankleeck.net:11434/v1
+  # api_key falls back to OPENROUTER_API_KEY in .env
+
+# =============================================================================
+# Agent Behavior
+# =============================================================================
+agent:
+  max_turns: 90
+  tool_use_enforcement: true
+  service_tier: "auto"
+  verify_on_stop: true
+  reasoning_effort: medium
+
+# =============================================================================
+# Terminal Configuration
+# =============================================================================
+terminal:
+  backend: "local"
+  timeout: 180
+
+# =============================================================================
+# Context Compression
+# =============================================================================
+compression:
+  enabled: true
+  threshold: 0.50
+  target_ratio: 0.20
+
+# =============================================================================
+# Display Settings
+# =============================================================================
+display:
+  interface: "cli"
+  language: "en"
+  show_reasoning: false
+  show_cost: false
+
+# =============================================================================
+# Approval Settings
+# =============================================================================
+approvals:
+  mode: "smart"
+  timeout: 300
+  cron_mode: "smart"
+
+# =============================================================================
+# Speech-to-Text
+# =============================================================================
+stt:
+  enabled: true
+  provider: "local"
+  local:
+    model: "base"
+
+# =============================================================================
+# Text-to-Speech
+# =============================================================================
+tts:
+  provider: "edge"
+
+# =============================================================================
+# Memory Settings
+# =============================================================================
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  provider: "sqlite"
+  write_approval: false
+
+# =============================================================================
+# Security
+# =============================================================================
+security:
+  redact_secrets: true
+  website_blocklist: []
+
+# =============================================================================
+# Delegation Settings
+# =============================================================================
+delegation:
+  max_concurrent_children: 10
+  max_iterations: 50
+  max_spawn_depth: 3
+
+# =============================================================================
+# Checkpoints
+# =============================================================================
+checkpoints:
+  enabled: true
+  max_snapshots: 50
+
+# =============================================================================
+# Curator
+# =============================================================================
+curator:
+  enabled: true
+  consolidate: false
+  interval_hours: 24
+  stale_after_days: 30
+
+# =============================================================================
+# Database
+# =============================================================================
+database:
+  journal_mode: "wal"
+
+# =============================================================================
+# Attachments
+# =============================================================================
+attachments:
+  storage: "hermes-home"
+
+# =============================================================================
+# Plugins
+# =============================================================================
+plugins:
+  clone_timeout_seconds: 300
+
+# =============================================================================
+# Runtime
+# =============================================================================
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - superpowers/.hermes-plugin
+    - weixin
+  disabled: []
+runtime:
+  nofile_soft_limit: 4096
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin
+custom_providers:
+  - name: ollama
+    base_url: http://192.168.50.4/11434/v1
+  - name: Ollama
+    base_url: http://ollama.direct.vankleeck.net:11434/v1
+    model: qwen3.8:27b
+    models:
+      qwen3.8:27b:
+        context_length: 65536
