@@ -353,6 +353,117 @@ For NPM package installation (optional):
 
 ---
 
+## Kanban Dispatcher as a System Service
+
+The Hermes Kanban dispatcher runs inside the gateway by default (`kanban.dispatch_in_gateway: true`). If the gateway restarts (Discord websocket failures, SIGUSR1 reloads, OOM kills), the dispatcher restarts too, which aborts any running kanban workers with:
+
+```
+Kanban owner refused: Kanban owner silent for 354s: Gateway starting: deadline
+```
+
+Run the dispatcher as a standalone systemd service so it survives gateway restarts, reboots, and crashes independently.
+
+### 1. Disable the in-gateway dispatcher
+
+```bash
+hermes config set kanban.dispatch_in_gateway false
+```
+
+### 2. Create the systemd service
+
+```bash
+sudo vim /etc/systemd/system/hermes-kanban-daemon.service
+```
+
+```ini
+[Unit]
+Description=Hermes Kanban Dispatcher Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opencode
+Group=opencode
+WorkingDirectory=/home/opencode
+Environment=PATH=/home/opencode/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/home/opencode
+ExecStart=/home/opencode/.local/bin/hermes kanban daemon --interval 30 --max 4 --verbose
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hermes-kanban-daemon
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=200%
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/opencode/.hermes/kanban
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**Key parameters:**
+- `--interval 30` — dispatcher tick every 30 seconds
+- `--max 4` — max 4 concurrent worker spawns per tick
+- `ReadWritePaths` — allows access to the kanban SQLite DB and logs
+
+### 3. Start and enable the service
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable hermes-kanban-daemon.service
+sudo systemctl start hermes-kanban-daemon.service
+```
+
+### 4. Verify
+
+```bash
+# Check service status
+sudo systemctl status hermes-kanban-daemon.service
+
+# Follow live logs
+sudo journalctl -u hermes-kanban-daemon -f
+
+# Test dispatcher (should show zero reclaims/crashes if no stale workers)
+hermes kanban dispatch --dry-run
+```
+
+### 5. Management commands
+
+| Action | Command |
+|--------|---------|
+| Status | `sudo systemctl status hermes-kanban-daemon` |
+| Logs (live) | `sudo journalctl -u hermes-kanban-daemon -f` |
+| Logs (all) | `sudo journalctl -u hermes-kanban-daemon` |
+| Restart | `sudo systemctl restart hermes-kanban-daemon` |
+| Stop | `sudo systemctl stop hermes-kanban-daemon` |
+| Disable auto-start | `sudo systemctl disable hermes-kanban-daemon` |
+
+### 6. Confirm tasks complete through gateway restarts
+
+With the external daemon running, kanban workers no longer fail when the gateway restarts. Create a test task:
+
+```bash
+hermes kanban create "Test task" --assignee implementer --body "Verify dispatcher survives gateway restart"
+```
+
+Then trigger a gateway restart:
+
+```bash
+sudo systemctl restart hermes-gateway  # or whatever your gateway service is named
+```
+
+The task will continue running and complete. You'll receive Discord notifications if subscribed.
+
+---
+
 ## Attach to OpenCode
 
 Configure Hermes to delegate tasks to OpenCode:
